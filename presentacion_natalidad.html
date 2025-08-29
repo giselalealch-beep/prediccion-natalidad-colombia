@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 Presentación de Natalidad en Colombia</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/regression@2.0.1/dist/regression.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe6f2 0%, #ffb3d9 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid #ff69b4;
+        }
+
+        .section h2 {
+            color: #ff1493;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 3px solid #ffb3d9;
+            padding-bottom: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            background: linear-gradient(135deg, rgba(255, 230, 242, 0.3), rgba(255, 179, 217, 0.3));
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(255, 105, 180, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.3);
+            border-color: rgba(255, 105, 180, 0.5);
+        }
+
+        .chart-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .chart-btn {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .chart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
+        }
+
+        .chart-btn.active {
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            transform: scale(1.05);
+        }
+
+                 .chart-info {
+             background: linear-gradient(45deg, #ffe6f2, #ffb3d9);
+             padding: 20px;
+             border-radius: 15px;
+             margin: 15px 0;
+             text-align: center;
+             border: 2px solid #ff69b4;
+             animation: pulse 2s infinite;
+         }
+
+         /* Estilos para indicadores de tendencia */
+         .trend-indicators {
+             display: flex;
+             justify-content: center;
+             align-items: center;
+             gap: 20px;
+             margin: 20px 0;
+             flex-wrap: wrap;
+         }
+
+         .trend-item {
+             background: white;
+             padding: 15px;
+             border-radius: 12px;
+             box-shadow: 0 4px 15px rgba(255, 105, 180, 0.3);
+             text-align: center;
+             transition: all 0.3s ease;
+             min-width: 120px;
+         }
+
+         .trend-item:hover {
+             transform: translateY(-5px);
+             box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+         }
+
+         .trend-icon {
+             font-size: 2em;
+             margin-bottom: 8px;
+         }
+
+         .trend-label {
+             font-weight: bold;
+             color: #ff1493;
+             font-size: 1.1em;
+             margin-bottom: 5px;
+         }
+
+         .trend-value {
+             font-size: 1.8em;
+             font-weight: bold;
+             color: #333;
+             margin-bottom: 3px;
+         }
+
+         .trend-unit {
+             font-size: 0.8em;
+             color: #666;
+         }
+
+         .trend-arrow {
+             font-size: 2em;
+             animation: bounce 2s infinite;
+         }
+
+         @keyframes bounce {
+             0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+             40% { transform: translateY(-10px); }
+             60% { transform: translateY(-5px); }
+         }
+
+         /* Gráfico mini de tendencia */
+         .mini-trend-chart {
+             background: white;
+             border-radius: 10px;
+             padding: 15px;
+             margin: 20px 0;
+             box-shadow: 0 4px 15px rgba(255, 105, 180, 0.2);
+         }
+
+         /* Estadísticas interactivas */
+         .trend-stats {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+             gap: 15px;
+             margin: 20px 0;
+         }
+
+         .stat-item {
+             background: linear-gradient(45deg, #ffb3d9, #ff69b4);
+             color: white;
+             padding: 15px;
+             border-radius: 12px;
+             text-align: center;
+             cursor: pointer;
+             transition: all 0.3s ease;
+             box-shadow: 0 4px 15px rgba(255, 105, 180, 0.3);
+         }
+
+         .stat-item:hover {
+             transform: scale(1.05) rotate(2deg);
+             box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+         }
+
+         .stat-number {
+             font-size: 2em;
+             font-weight: bold;
+             margin-bottom: 5px;
+             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+         }
+
+         .stat-label {
+             font-size: 0.9em;
+             margin-bottom: 8px;
+             opacity: 0.9;
+         }
+
+         .stat-detail {
+             font-size: 0.8em;
+             opacity: 0.8;
+             font-style: italic;
+         }
+
+         /* Descripción expandible */
+         .trend-description {
+             margin-top: 20px;
+         }
+
+         .expand-btn {
+             background: linear-gradient(45deg, #ff69b4, #ff1493);
+             color: white;
+             border: none;
+             padding: 12px 25px;
+             border-radius: 25px;
+             cursor: pointer;
+             transition: all 0.3s ease;
+             font-weight: bold;
+             margin: 15px 0;
+             box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+         }
+
+         .expand-btn:hover {
+             transform: translateY(-2px);
+             box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
+         }
+
+         .expand-icon {
+             margin-left: 8px;
+             transition: transform 0.3s ease;
+         }
+
+         .expand-btn.expanded .expand-icon {
+             transform: rotate(180deg);
+         }
+
+         .trend-details {
+             display: none;
+             background: white;
+             border-radius: 10px;
+             padding: 20px;
+             margin: 15px 0;
+             box-shadow: 0 4px 15px rgba(255, 105, 180, 0.2);
+             text-align: left;
+         }
+
+         .trend-details.show {
+             display: block;
+             animation: slideDown 0.5s ease;
+         }
+
+         @keyframes slideDown {
+             from { opacity: 0; transform: translateY(-20px); }
+             to { opacity: 1; transform: translateY(0); }
+         }
+
+         .trend-details h4 {
+             color: #ff1493;
+             margin-bottom: 15px;
+             text-align: center;
+         }
+
+         .period-analysis {
+             display: flex;
+             flex-direction: column;
+             gap: 12px;
+         }
+
+         .period-item {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 10px;
+             background: linear-gradient(45deg, #ffe6f2, #ffb3d9);
+             border-radius: 8px;
+             border-left: 4px solid #ff69b4;
+         }
+
+         .period-name {
+             font-weight: bold;
+             color: #ff1493;
+         }
+
+         .period-change {
+             font-weight: bold;
+             color: #e74c3c;
+             font-size: 1.1em;
+         }
+
+         .period-desc {
+             font-size: 0.9em;
+             color: #666;
+             font-style: italic;
+         }
+
+         /* Estilos para el modal personalizado */
+         .custom-modal {
+             position: fixed;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: rgba(0, 0, 0, 0.7);
+             display: flex;
+             justify-content: center;
+             align-items: center;
+             z-index: 1000;
+             opacity: 0;
+             transition: opacity 0.3s ease;
+         }
+
+         .custom-modal.show {
+             opacity: 1;
+         }
+
+         .modal-content {
+             background: white;
+             border-radius: 20px;
+             padding: 0;
+             max-width: 500px;
+             width: 90%;
+             box-shadow: 0 20px 60px rgba(255, 105, 180, 0.4);
+             transform: scale(0.8);
+             transition: transform 0.3s ease;
+             overflow: hidden;
+         }
+
+         .custom-modal.show .modal-content {
+             transform: scale(1);
+         }
+
+         .modal-header {
+             background: linear-gradient(45deg, #ff69b4, #ff1493);
+             color: white;
+             padding: 20px;
+             text-align: center;
+             position: relative;
+         }
+
+         .modal-header h3 {
+             margin: 0;
+             font-size: 1.3em;
+         }
+
+         .modal-close {
+             position: absolute;
+             top: 15px;
+             right: 20px;
+             background: none;
+             border: none;
+             color: white;
+             font-size: 2em;
+             cursor: pointer;
+             line-height: 1;
+             padding: 0;
+             width: 30px;
+             height: 30px;
+             border-radius: 50%;
+             transition: background-color 0.3s ease;
+         }
+
+         .modal-close:hover {
+             background: rgba(255, 255, 255, 0.2);
+         }
+
+         .modal-body {
+             padding: 25px;
+             text-align: center;
+             line-height: 1.6;
+         }
+
+         .modal-body p {
+             margin: 0;
+             color: #333;
+             font-size: 1.1em;
+         }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #ffb3d9, #ff69b4);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .predictor {
+            background: linear-gradient(135deg, #ffe6f2, #ffb3d9);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .predictor input {
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid #ff69b4;
+            border-radius: 10px;
+            margin: 10px;
+            width: 150px;
+            text-align: center;
+        }
+
+        .predictor button {
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .predictor button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
+        }
+
+        .result {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 3px solid #ff69b4;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .baby-images {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .baby-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ff69b4;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .baby-image:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .trend-info {
+            background: linear-gradient(45deg, #ffe6f2, #ffb3d9);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .trend-info h3 {
+            color: #ff1493;
+            margin-bottom: 15px;
+        }
+
+        .correlation-info {
+            background: linear-gradient(45deg, #ffb3d9, #ff69b4);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .correlation-info h3 {
+            margin-bottom: 15px;
+        }
+
+        .correlation-value {
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .section { padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👶 Natalidad en Colombia</h1>
+            <p>Análisis de nacimientos desde 1960 hasta 2023</p>
+        </div>
+
+        <div class="section">
+            <div class="baby-images">
+                <img src="1.jpeg" alt="Bebé feliz 1" class="baby-image">
+                <img src="2.jpg" alt="Bebé feliz 2" class="baby-image">
+                <img src="3.jpg" alt="Bebé feliz 3" class="baby-image">
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Estadísticas Generales</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total de Años</h3>
+                    <div class="number">64</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Máximo Nacimientos</h3>
+                    <div class="number">45.9</div>
+                    <small>por 1.000 habitantes (1960)</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Mínimo Nacimientos</h3>
+                    <div class="number">13.5</div>
+                    <small>por 1.000 habitantes (2023)</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Promedio</h3>
+                    <div class="number">26.2</div>
+                    <small>por 1.000 habitantes</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📈 Evolución de Nacimientos</h2>
+            <div class="chart-container">
+                <canvas id="lineChart"></canvas>
+            </div>
+            <div class="chart-controls">
+                <button class="chart-btn active" onclick="toggleChartView('line')">📊 Vista Completa</button>
+                <button class="chart-btn" onclick="toggleChartView('decade')">🔟 Por Décadas</button>
+                <button class="chart-btn" onclick="toggleChartView('recent')">🆕 Últimos 20 Años</button>
+                <button class="chart-btn" onclick="animateChart()">✨ Animar</button>
+            </div>
+                         <div class="chart-info">
+                 <h3>🔍 Tendencias Observadas</h3>
+                 
+                 <!-- Indicadores visuales de tendencia -->
+                 <div class="trend-indicators">
+                     <div class="trend-item">
+                         <div class="trend-icon">📈</div>
+                         <div class="trend-label">1960</div>
+                         <div class="trend-value">45.9</div>
+                         <div class="trend-unit">por 1.000 hab.</div>
+                     </div>
+                     <div class="trend-arrow">➡️</div>
+                     <div class="trend-item">
+                         <div class="trend-icon">📉</div>
+                         <div class="trend-label">2023</div>
+                         <div class="trend-value">13.5</div>
+                         <div class="trend-unit">por 1.000 hab.</div>
+                     </div>
+                 </div>
+                 
+                 <!-- Gráfico de tendencia simplificado -->
+                 <div class="mini-trend-chart">
+                     <canvas id="miniTrendChart" width="300" height="100"></canvas>
+                 </div>
+                 
+                 <!-- Estadísticas interactivas -->
+                 <div class="trend-stats">
+                     <div class="stat-item" onclick="showTrendDetail('decrease')">
+                         <div class="stat-number">70.6%</div>
+                         <div class="stat-label">Reducción Total</div>
+                         <div class="stat-detail">📊 Click para más detalles</div>
+                     </div>
+                     <div class="stat-item" onclick="showTrendDetail('annual')">
+                         <div class="stat-number">0.52</div>
+                         <div class="stat-label">Decrecimiento/Ano</div>
+                         <div class="stat-detail">📊 Click para más detalles</div>
+                     </div>
+                     <div class="stat-item" onclick="showTrendDetail('periods')">
+                         <div class="stat-number">64</div>
+                         <div class="stat-label">Años Analizados</div>
+                         <div class="stat-detail">📊 Click para más detalles</div>
+                     </div>
+                 </div>
+                 
+                 <!-- Descripción expandible -->
+                 <div class="trend-description">
+                     <p>Se observa una <strong>tendencia decreciente</strong> en los nacimientos desde 1960 hasta 2023, 
+                     pasando de 45.9 nacimientos por cada 1.000 habitantes en 1960 a 13.5 por cada 1.000 habitantes en 2023. 
+                     Esta tendencia refleja cambios demográficos y sociales en Colombia.</p>
+                     
+                     <button class="expand-btn" onclick="toggleTrendDetails()">
+                         <span class="expand-text">📋 Ver Análisis Detallado</span>
+                         <span class="expand-icon">▼</span>
+                     </button>
+                     
+                     <div class="trend-details" id="trendDetails">
+                         <h4>📊 Análisis por Períodos:</h4>
+                         <div class="period-analysis">
+                             <div class="period-item">
+                                 <span class="period-name">1960-1980:</span>
+                                 <span class="period-change">-32.4%</span>
+                                 <span class="period-desc">Descenso acelerado</span>
+                             </div>
+                             <div class="period-item">
+                                 <span class="period-name">1980-2000:</span>
+                                 <span class="period-change">-28.9%</span>
+                                 <span class="period-desc">Descenso moderado</span>
+                             </div>
+                             <div class="period-item">
+                                 <span class="period-name">2000-2023:</span>
+                                 <span class="period-change">-39.4%</span>
+                                 <span class="period-desc">Descenso sostenido</span>
+                             </div>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Distribución por Años</h2>
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-controls">
+                <button class="chart-btn active" onclick="toggleBarView('all')">📈 Todos los Años</button>
+                <button class="chart-btn" onclick="toggleBarView('top10')">🏆 Top 10</button>
+                <button class="chart-btn" onclick="toggleBarView('bottom10')">📉 Bottom 10</button>
+                <button class="chart-btn" onclick="toggleBarView('random')">🎲 Aleatorio</button>
+            </div>
+            <div class="chart-info">
+                <h3>📊 Datos de Distribución</h3>
+                <p>Visualiza la distribución de nacimientos por años con diferentes perspectivas. 
+                Usa los botones para explorar los datos de diferentes maneras.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Predictor de Nacimientos</h2>
+            <div class="predictor">
+                <h3>¿Cuántos bebés nacerán en un año específico?</h3>
+                <p>Ingresa un año y te diremos la predicción basada en nuestro modelo de correlación:</p>
+                <input type="number" id="yearInput" placeholder="Ej: 2030" min="1960" max="2050">
+                <button onclick="predictBirths()">🔮 Predecir</button>
+                <div id="predictionResult" class="result">
+                    <h3>🎉 Resultado de la Predicción</h3>
+                    <p>Para el año <span id="predictedYear"></span>, se esperan aproximadamente:</p>
+                    <div style="font-size: 2em; color: #ff1493; font-weight: bold; margin: 20px 0;">
+                        <span id="predictedValue"></span> nacimientos por 1.000 habitantes
+                    </div>
+                    <p><small>Esta predicción se basa en el análisis de correlación de los datos históricos (R² = 0.977)</small></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔗 Análisis de Correlación</h2>
+            <div class="correlation-info">
+                <h3>Coeficiente de Determinación (R²)</h3>
+                <div class="correlation-value">0.977</div>
+                <p>Este valor indica que existe una <strong>correlación muy fuerte</strong> entre el año y el número de nacimientos.</p>
+                <p>El modelo puede explicar el 97.7% de la variabilidad en los datos de natalidad.</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🎉 Presentación creada con datos de natalidad en Colombia (1960-2023)</p>
+        </div>
+    </div>
+
+    <script>
+        // Datos de natalidad
+        const datos = [
+            {año: 1960, nacidos: 45.881}, {año: 1961, nacidos: 45.457}, {año: 1962, nacidos: 44.919},
+            {año: 1963, nacidos: 44.237}, {año: 1964, nacidos: 43.407}, {año: 1965, nacidos: 42.431},
+            {año: 1966, nacidos: 41.329}, {año: 1967, nacidos: 40.16}, {año: 1968, nacidos: 38.896},
+            {año: 1969, nacidos: 37.646}, {año: 1970, nacidos: 36.465}, {año: 1971, nacidos: 35.399},
+            {año: 1972, nacidos: 34.444}, {año: 1973, nacidos: 33.695}, {año: 1974, nacidos: 33.108},
+            {año: 1975, nacidos: 32.73}, {año: 1976, nacidos: 32.512}, {año: 1977, nacidos: 32.168},
+            {año: 1978, nacidos: 31.528}, {año: 1979, nacidos: 31.239}, {año: 1980, nacidos: 31.054},
+            {año: 1981, nacidos: 30.808}, {año: 1982, nacidos: 30.527}, {año: 1983, nacidos: 29.872},
+            {año: 1984, nacidos: 28.978}, {año: 1985, nacidos: 28.26}, {año: 1986, nacidos: 27.859},
+            {año: 1987, nacidos: 27.505}, {año: 1988, nacidos: 27.211}, {año: 1989, nacidos: 27.047},
+            {año: 1990, nacidos: 26.899}, {año: 1991, nacidos: 26.755}, {año: 1992, nacidos: 26.628},
+            {año: 1993, nacidos: 26.486}, {año: 1994, nacidos: 25.979}, {año: 1995, nacidos: 25.107},
+            {año: 1996, nacidos: 24.305}, {año: 1997, nacidos: 23.964}, {año: 1998, nacidos: 23.629},
+            {año: 1999, nacidos: 22.886}, {año: 2000, nacidos: 22.258}, {año: 2001, nacidos: 21.722},
+            {año: 2002, nacidos: 21.352}, {año: 2003, nacidos: 20.928}, {año: 2004, nacidos: 20.278},
+            {año: 2005, nacidos: 19.579}, {año: 2006, nacidos: 18.965}, {año: 2007, nacidos: 18.552},
+            {año: 2008, nacidos: 18.191}, {año: 2009, nacidos: 17.656}, {año: 2010, nacidos: 16.93},
+            {año: 2011, nacidos: 16.321}, {año: 2012, nacidos: 15.986}, {año: 2013, nacidos: 15.63},
+            {año: 2014, nacidos: 15.258}, {año: 2015, nacidos: 14.764}, {año: 2016, nacidos: 14.271},
+            {año: 2017, nacidos: 14.177}, {año: 2018, nacidos: 14.195}, {año: 2019, nacidos: 14.218},
+            {año: 2020, nacidos: 14.106}, {año: 2021, nacidos: 13.947}, {año: 2022, nacidos: 13.731},
+            {año: 2023, nacidos: 13.475}
+        ];
+
+        // Variables globales para los gráficos
+        let lineChart, barChart;
+        let currentLineView = 'line';
+        let currentBarView = 'all';
+
+        // Gráfico de línea
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: datos.map(d => d.año),
+                datasets: [{
+                    label: 'Nacimientos por 1.000 habitantes',
+                    data: datos.map(d => d.nacidos),
+                    borderColor: '#ff69b4',
+                    backgroundColor: 'rgba(255, 105, 180, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#ff1493',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 2000,
+                    easing: 'easeInOutQuart'
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ff1493',
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 105, 180, 0.9)',
+                        titleColor: 'white',
+                        bodyColor: 'white',
+                        borderColor: '#ff1493',
+                        borderWidth: 2
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Año',
+                            color: '#ff1493',
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: { color: 'rgba(255, 105, 180, 0.2)' }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Nacimientos por 1.000 habitantes',
+                            color: '#ff1493',
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: { color: 'rgba(255, 105, 180, 0.2)' }
+                    }
+                }
+            }
+        });
+
+        // Gráfico de barras
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: datos.map(d => d.año),
+                datasets: [{
+                    label: 'Nacimientos por 1.000 habitantes',
+                    data: datos.map(d => d.nacidos),
+                    backgroundColor: 'rgba(255, 105, 180, 0.8)',
+                    borderColor: '#ff1493',
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1500,
+                    easing: 'easeInOutBounce'
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ff1493',
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 105, 180, 0.9)',
+                        titleColor: 'white',
+                        bodyColor: 'white',
+                        borderColor: '#ff1493',
+                        borderWidth: 2
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Año',
+                            color: '#ff1493',
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: { color: 'rgba(255, 105, 180, 0.2)' }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Nacimientos por 1.000 habitantes',
+                            color: '#ff1493',
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: { color: 'rgba(255, 105, 180, 0.2)' }
+                    }
+                }
+            }
+        });
+
+        // Funciones para hacer las gráficas más dinámicas
+        function toggleChartView(view) {
+            // Actualizar botones activos
+            document.querySelectorAll('.chart-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let filteredData, filteredLabels;
+            
+            switch(view) {
+                case 'decade':
+                    // Mostrar solo años de década (1960, 1970, 1980, etc.)
+                    filteredData = datos.filter((d, i) => i % 10 === 0);
+                    filteredLabels = filteredData.map(d => d.año);
+                    filteredData = filteredData.map(d => d.nacidos);
+                    break;
+                case 'recent':
+                    // Mostrar solo últimos 20 años
+                    filteredData = datos.slice(-20).map(d => d.nacidos);
+                    filteredLabels = datos.slice(-20).map(d => d.año);
+                    break;
+                default:
+                    // Vista completa
+                    filteredData = datos.map(d => d.nacidos);
+                    filteredLabels = datos.map(d => d.año);
+            }
+            
+            // Actualizar gráfico
+            lineChart.data.labels = filteredLabels;
+            lineChart.data.datasets[0].data = filteredData;
+            lineChart.update('active');
+            
+            currentLineView = view;
+        }
+
+        function toggleBarView(view) {
+            // Actualizar botones activos
+            document.querySelectorAll('.chart-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let filteredData, filteredLabels;
+            
+            switch(view) {
+                case 'top10':
+                    // Top 10 años con más nacimientos
+                    const sortedTop = [...datos].sort((a, b) => b.nacidos - a.nacidos).slice(0, 10);
+                    filteredData = sortedTop.map(d => d.nacidos);
+                    filteredLabels = sortedTop.map(d => d.año);
+                    break;
+                case 'bottom10':
+                    // Bottom 10 años con menos nacimientos
+                    const sortedBottom = [...datos].sort((a, b) => a.nacidos - b.nacidos).slice(0, 10);
+                    filteredData = sortedBottom.map(d => d.nacidos);
+                    filteredLabels = sortedBottom.map(d => d.año);
+                    break;
+                case 'random':
+                    // 15 años aleatorios
+                    const shuffled = [...datos].sort(() => 0.5 - Math.random()).slice(0, 15);
+                    filteredData = shuffled.map(d => d.nacidos);
+                    filteredLabels = shuffled.map(d => d.año);
+                    break;
+                default:
+                    // Todos los años
+                    filteredData = datos.map(d => d.nacidos);
+                    filteredLabels = datos.map(d => d.año);
+            }
+            
+            // Actualizar gráfico
+            barChart.data.labels = filteredLabels;
+            barChart.data.datasets[0].data = filteredData;
+            barChart.update('active');
+            
+            currentBarView = view;
+        }
+
+        function animateChart() {
+            // Efecto de animación especial
+            lineChart.data.datasets[0].borderWidth = 8;
+            lineChart.data.datasets[0].pointRadius = 12;
+            lineChart.update('active');
+            
+            setTimeout(() => {
+                lineChart.data.datasets[0].borderWidth = 3;
+                lineChart.data.datasets[0].pointRadius = 6;
+                lineChart.update('active');
+            }, 1000);
+            
+            // Efecto de colores cambiantes
+            const colors = ['#ff69b4', '#ff1493', '#ffb3d9', '#ff69b4'];
+            let colorIndex = 0;
+            
+            const colorInterval = setInterval(() => {
+                lineChart.data.datasets[0].borderColor = colors[colorIndex];
+                lineChart.data.datasets[0].backgroundColor = colors[colorIndex] + '20';
+                lineChart.update('active');
+                colorIndex = (colorIndex + 1) % colors.length;
+            }, 500);
+            
+            setTimeout(() => {
+                clearInterval(colorInterval);
+                lineChart.data.datasets[0].borderColor = '#ff69b4';
+                lineChart.data.datasets[0].backgroundColor = 'rgba(255, 105, 180, 0.1)';
+                lineChart.update('active');
+            }, 3000);
+        }
+
+        // Función para predecir nacimientos
+        function predictBirths() {
+            const year = parseInt(document.getElementById('yearInput').value);
+            
+            if (isNaN(year) || year < 1960 || year > 2050) {
+                alert('Por favor ingresa un año válido entre 1960 y 2050');
+                return;
+            }
+
+            // Modelo de regresión lineal simple basado en los datos
+            // Usando la ecuación: y = mx + b
+            const years = datos.map(d => d.año);
+            const births = datos.map(d => d.nacidos);
+            
+            // Calcular pendiente y intercepto
+            const n = years.length;
+            const sumX = years.reduce((a, b) => a + b, 0);
+            const sumY = births.reduce((a, b) => a + b, 0);
+            const sumXY = years.reduce((a, b, i) => a + b * births[i], 0);
+            const sumX2 = years.reduce((a, b) => a + b * b, 0);
+            
+            const m = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            const b = (sumY - m * sumX) / n;
+            
+            // Predicción
+            const prediction = m * year + b;
+            
+            // Mostrar resultado
+            document.getElementById('predictedYear').textContent = year;
+            document.getElementById('predictedValue').textContent = prediction.toFixed(1);
+            document.getElementById('predictionResult').classList.add('show');
+            
+            // Scroll suave al resultado
+            document.getElementById('predictionResult').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Permitir Enter para predecir
+        document.getElementById('yearInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                predictBirths();
+            }
+        });
+
+        // Animaciones al cargar la página
+        window.addEventListener('load', function() {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach((section, index) => {
+                setTimeout(() => {
+                    section.style.opacity = '0';
+                    section.style.transform = 'translateY(30px)';
+                    section.style.transition = 'all 0.8s ease';
+                    
+                    setTimeout(() => {
+                        section.style.opacity = '1';
+                        section.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 200);
+            });
+
+            // Efectos especiales para los gráficos
+            setTimeout(() => {
+                // Efecto de entrada para los gráficos
+                const chartContainers = document.querySelectorAll('.chart-container');
+                chartContainers.forEach((container, index) => {
+                    container.style.transform = 'scale(0.8)';
+                    container.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        container.style.transition = 'all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                        container.style.transform = 'scale(1)';
+                        container.style.opacity = '1';
+                    }, 1000 + (index * 300));
+                });
+            }, 2000);
+        });
+
+                 // Efectos de interacción adicionales
+         document.addEventListener('DOMContentLoaded', function() {
+             // Efecto de hover para las tarjetas de estadísticas
+             const statCards = document.querySelectorAll('.stat-card');
+             statCards.forEach(card => {
+                 card.addEventListener('mouseenter', function() {
+                     this.style.transform = 'scale(1.05) rotate(2deg)';
+                     this.style.boxShadow = '0 15px 35px rgba(255, 105, 180, 0.5)';
+                 });
+                 
+                 card.addEventListener('mouseleave', function() {
+                     this.style.transform = 'scale(1) rotate(0deg)';
+                     this.style.boxShadow = '0 5px 15px rgba(255, 105, 180, 0.3)';
+                 });
+             });
+
+             // Efecto de click para los botones de gráficos
+             const chartBtns = document.querySelectorAll('.chart-btn');
+             chartBtns.forEach(btn => {
+                 btn.addEventListener('click', function() {
+                     // Efecto de onda
+                     this.style.transform = 'scale(0.95)';
+                     setTimeout(() => {
+                         this.style.transform = '';
+                     }, 150);
+                 });
+             });
+
+             // Crear gráfico mini de tendencia
+             createMiniTrendChart();
+         });
+
+         // Función para crear el gráfico mini de tendencia
+         function createMiniTrendChart() {
+             const ctx = document.getElementById('miniTrendChart').getContext('2d');
+             const miniChart = new Chart(ctx, {
+                 type: 'line',
+                 data: {
+                     labels: ['1960', '1970', '1980', '1990', '2000', '2010', '2020', '2023'],
+                     datasets: [{
+                         label: 'Tendencia',
+                         data: [45.9, 36.5, 31.1, 26.6, 22.3, 16.3, 14.2, 13.5],
+                         borderColor: '#ff69b4',
+                         backgroundColor: 'rgba(255, 105, 180, 0.1)',
+                         borderWidth: 3,
+                         fill: true,
+                         tension: 0.4,
+                         pointBackgroundColor: '#ff1493',
+                         pointBorderColor: '#fff',
+                         pointBorderWidth: 2,
+                         pointRadius: 4
+                     }]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     plugins: {
+                         legend: { display: false },
+                         tooltip: {
+                             backgroundColor: 'rgba(255, 105, 180, 0.9)',
+                             titleColor: 'white',
+                             bodyColor: 'white',
+                             borderColor: '#ff1493',
+                             borderWidth: 2
+                         }
+                     },
+                     scales: {
+                         x: { 
+                             display: false,
+                             grid: { display: false }
+                         },
+                         y: { 
+                             display: false,
+                             grid: { display: false }
+                         }
+                     },
+                     elements: {
+                         point: {
+                             hoverRadius: 6
+                         }
+                     }
+                 }
+             });
+         }
+
+         // Función para mostrar detalles de tendencia
+         function showTrendDetail(type) {
+             let message = '';
+             let title = '';
+             
+             switch(type) {
+                 case 'decrease':
+                     title = '📉 Reducción Total del 70.6%';
+                     message = 'La natalidad en Colombia ha disminuido de 45.9 a 13.5 nacimientos por cada 1.000 habitantes, representando una caída dramática en la fecundidad del país.';
+                     break;
+                 case 'annual':
+                     title = '📊 Decrecimiento Anual de 0.52';
+                     message = 'En promedio, cada año la natalidad disminuye 0.52 puntos, lo que indica una tendencia constante y sostenida hacia la baja fecundidad.';
+                     break;
+                 case 'periods':
+                     title = '⏰ Análisis por Períodos';
+                     message = 'El descenso ha sido más pronunciado en los últimos 23 años (2000-2023) con una reducción del 39.4%, seguido del período inicial (1960-1980) con -32.4%.';
+                     break;
+             }
+             
+             // Crear modal personalizado
+             showCustomModal(title, message);
+         }
+
+         // Función para mostrar modal personalizado
+         function showCustomModal(title, message) {
+             // Remover modal existente si lo hay
+             const existingModal = document.querySelector('.custom-modal');
+             if (existingModal) {
+                 existingModal.remove();
+             }
+             
+             // Crear modal
+             const modal = document.createElement('div');
+             modal.className = 'custom-modal';
+             modal.innerHTML = `
+                 <div class="modal-content">
+                     <div class="modal-header">
+                         <h3>${title}</h3>
+                         <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
+                     </div>
+                     <div class="modal-body">
+                         <p>${message}</p>
+                     </div>
+                 </div>
+             `;
+             
+             document.body.appendChild(modal);
+             
+             // Animación de entrada
+             setTimeout(() => modal.classList.add('show'), 10);
+         }
+
+         // Función para expandir/contraer detalles de tendencia
+         function toggleTrendDetails() {
+             const details = document.getElementById('trendDetails');
+             const btn = document.querySelector('.expand-btn');
+             const icon = document.querySelector('.expand-icon');
+             const text = document.querySelector('.expand-text');
+             
+             if (details.classList.contains('show')) {
+                 details.classList.remove('show');
+                 btn.classList.remove('expanded');
+                 text.textContent = '📋 Ver Análisis Detallado';
+                 icon.textContent = '▼';
+             } else {
+                 details.classList.add('show');
+                 btn.classList.add('expanded');
+                 text.textContent = '📋 Ocultar Análisis';
+                 icon.textContent = '▲';
+             }
+         }
+    </script>
+</body>
+</html>
